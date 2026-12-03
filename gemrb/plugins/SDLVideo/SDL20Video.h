@@ -224,6 +224,7 @@ private:
 	Size customFullscreenSize;
 #ifdef _WIN32
 	Size windowedSize;
+	Point windowedPos;
 #endif
 
 public:

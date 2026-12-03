@@ -1084,15 +1084,23 @@ bool SDL20VideoDriver::SetFullscreenMode(bool set)
 #ifdef _WIN32
 			if (!fullscreen) {
 				SDL_GetWindowSize(window, &windowedSize.w, &windowedSize.h);
+				SDL_GetWindowPosition(window, &windowedPos.x, &windowedPos.y);
 			}
 #endif
 		}
 		if (SDL_SetWindowFullscreen(window, flags) == GEM_OK) {
 #ifdef _WIN32
-			// SDL sizes the restored window by the frame Windows reports, so with
-			// a larger real frame (window skinners) it would shrink on every round trip
+			// SDL sizes and places the restored window by the frame Windows reports, so with
+			// a larger real frame (window skinners) it would shrink and move on every round trip
 			if (!set && fullscreen && !(SDL_GetWindowFlags(window) & SDL_WINDOW_MAXIMIZED)) {
 				SDL_SetWindowSize(window, windowedSize.w, windowedSize.h);
+				// SDL_SetWindowPosition is off by the same frame difference,
+				// so ask for the saved place minus the error the restore showed
+				Point pos;
+				SDL_GetWindowPosition(window, &pos.x, &pos.y);
+				if (pos != windowedPos) {
+					SDL_SetWindowPosition(window, 2 * windowedPos.x - pos.x, 2 * windowedPos.y - pos.y);
+				}
 			}
 #endif
 			fullscreen = set;
